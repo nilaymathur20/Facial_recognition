@@ -1,0 +1,29 @@
+# ──────────────────────────────────────────────
+#  Vision Monitor — Backend dependencies
+#  Install inside a virtual environment:
+#      python -m venv venv && source venv/bin/activate
+#      pip install -r requirements.txt
+# ──────────────────────────────────────────────
+
+# Web framework / server
+fastapi
+uvicorn[standard]
+python-multipart          # multipart form / file uploads
+jinja2                    # templating (optional, used by some routes)
+websockets                # WebSocket streaming support
+
+# Computer vision / face recognition
+insightface               # buffalo_l face detection + 512-d embeddings
+onnxruntime               # InsightFace model runtime (use onnxruntime-gpu for CUDA)
+opencv-python             # frame capture, JPEG encode/decode, drawing overlays
+numpy                     # embedding math / array handling
+
+# Vector search & persistence
+faiss-cpu                 # fast in-memory IndexFlatIP similarity search
+chromadb                  # persistent embedding store (source of truth)
+
+# Database
+mysql-connector-python    # MySQL connection + query helpers
+
+# Configuration
+python-dotenv             # loads backend/.env (MySQL credentials, etc.)
