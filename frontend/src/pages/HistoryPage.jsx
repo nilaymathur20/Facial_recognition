@@ -18,7 +18,7 @@ function ConfidenceBar({ score }) {
   const pct = Math.round(score * 100)
   const color = pct >= 80 ? 'var(--emerald)' : pct >= 60 ? 'var(--amber, #f59e0b)' : 'var(--red, #ef4444)'
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <div className="flex" style={{ alignItems: 'center', gap: 6 }}>
       <div style={{ flex: 1, height: 6, background: 'var(--surface-2)', borderRadius: 99, overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 99, transition: 'width .3s' }} />
       </div>
@@ -212,45 +212,30 @@ function SessionBlock({ session, intervalMinutes, expandedSession, onToggleSessi
   const open = expandedSession === sessionKey
 
   return (
-    <div style={{
-      background: 'var(--surface)',
-      border: `1px solid ${isActive ? 'var(--cyan)' : 'var(--border)'}`,
-      borderRadius: 10,
-      overflow: 'hidden',
-    }}>
+    <div className={`session-card${isActive ? ' live' : ''}`}>
       {/* Session header — always visible */}
       <button
+        className="session-card-header"
         onClick={() => onToggleSession(sessionKey)}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center',
-          gap: 12, padding: '14px 16px', background: 'none',
-          border: 'none', cursor: 'pointer', textAlign: 'left',
-        }}
       >
         {/* Live indicator */}
-        {isActive && (
-          <span style={{
-            width: 10, height: 10, borderRadius: '50%',
-            background: 'var(--emerald)', flexShrink: 0,
-            boxShadow: '0 0 6px var(--emerald)',
-            animation: 'pulse 1.5s infinite',
-          }} />
-        )}
-        {!isActive && (
-          <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--surface-2)', flexShrink: 0 }} />
+        {isActive ? (
+          <span className="session-live-dot" />
+        ) : (
+          <span className="session-stopped-dot" />
         )}
 
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Session time range */}
-          <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>
+          <div className={`session-time-title${isActive ? ' live' : ''}`}>
             {formatTime(startMs)}
-            {isActive ? <span style={{ color: 'var(--emerald)' }}> ◉ LIVE</span> : <span> → {formatTime(endMs)}</span>}
+            {isActive ? <span> ◉ LIVE</span> : <span> → {formatTime(endMs)}</span>}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <span>📷 {session.device_id || 'camera'}</span>
-            <span>⏱ {durationLabel(0, durationSec * 1000)}</span>
-            <span>📊 {session.detection_count} detections</span>
-            <span>👤 {knownSpans.length} known · {unknownSpans.length} unknown</span>
+          <div className="session-meta-row">
+            <span> {session.device_id || 'camera'}</span>
+            <span> {durationLabel(0, durationSec * 1000)}</span>
+            <span> {session.detection_count} detections</span>
+            <span> {knownSpans.length} known · {unknownSpans.length} unknown</span>
           </div>
         </div>
 
@@ -259,7 +244,7 @@ function SessionBlock({ session, intervalMinutes, expandedSession, onToggleSessi
 
       {/* Expanded: person spans within this session */}
       {open && (
-        <div style={{ borderTop: '1px solid var(--border)', padding: '12px 16px 16px' }}>
+        <div className="session-body">
           {spans.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '20px 0' }}>
               No detections in this session
@@ -394,24 +379,15 @@ export default function HistoryPage() {
     transition: 'background .15s, color .15s',
   })
 
-  const viewToggleStyle = (v) => ({
-    padding: '4px 14px',
-    borderRadius: 99,
-    border: 'none',
-    cursor: 'pointer',
-    fontWeight: 600,
-    fontSize: '0.78rem',
-    background: view === v ? 'var(--cyan)' : 'var(--surface-2)',
-    color: view === v ? '#000' : 'var(--text-muted)',
-    transition: 'background .15s, color .15s',
-  })
-
   return (
     <main className="page">
       <div className="container">
 
         {/* ── Stats ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--sp-4)', marginBottom: 'var(--sp-6)' }}>
+        <div className="stats-grid" style={{
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: 'var(--sp-4)', marginBottom: 'var(--sp-6)',
+        }}>
           <div className="card stat-card">
             <div className="stat-value">{view === 'sessions' ? sessions.length : rows.length}</div>
             <div className="stat-label">{view === 'sessions' ? 'Sessions' : 'Total Detections'}</div>
@@ -433,10 +409,16 @@ export default function HistoryPage() {
         {/* ── Controls ── */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 'var(--sp-5)' }}>
 
-          {/* View toggle */}
-          <div style={{ display: 'flex', gap: 4, background: 'var(--surface-2)', borderRadius: 99, padding: 2 }}>
-            <button style={viewToggleStyle('sessions')} onClick={() => setView('sessions')}>Sessions</button>
-            <button style={viewToggleStyle('classic')} onClick={() => setView('classic')}>Classic</button>
+          {/* View toggle — using CSS classes */}
+          <div className="view-toggle-group">
+            <button
+              className={`view-toggle-btn${view === 'sessions' ? ' active' : ''}`}
+              onClick={() => setView('sessions')}
+            >Sessions</button>
+            <button
+              className={`view-toggle-btn${view === 'classic' ? ' active' : ''}`}
+              onClick={() => setView('classic')}
+            >Classic</button>
           </div>
 
           {/* Tabs (classic only) */}
@@ -499,7 +481,7 @@ export default function HistoryPage() {
           /* ════════════════ Session View ════════════════ */
           filteredSessions.length === 0 ? (
             <div className="empty-state card">
-              <div className="empty-icon">[]</div>
+              <div className="empty-icon">[📷]</div>
               <h3>{filter ? 'No sessions match your filter' : 'No camera sessions yet'}</h3>
               <p>{filter ? 'Try a different search term.' : 'Start the camera monitor to begin recording sessions.'}</p>
             </div>
@@ -512,14 +494,11 @@ export default function HistoryPage() {
                     display: 'flex', alignItems: 'center', gap: 12,
                     marginBottom: 10,
                   }}>
-                    <span style={{
-                      fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.06em',
-                      textTransform: 'uppercase', color: 'var(--cyan)',
-                    }}>
+                    <span className="day-header-label">
                       {day.label}
                     </span>
                     <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                    <span className="day-header-count">
                       {day.sessions.length} session{day.sessions.length !== 1 ? 's' : ''}
                     </span>
                   </div>
@@ -556,14 +535,11 @@ export default function HistoryPage() {
                     display: 'flex', alignItems: 'center', gap: 12,
                     marginBottom: 8,
                   }}>
-                    <span style={{
-                      fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.06em',
-                      textTransform: 'uppercase', color: 'var(--cyan)',
-                    }}>
+                    <span className="day-header-label">
                       {day.label}
                     </span>
                     <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                    <span className="day-header-count">
                       {day.spans.length} span{day.spans.length !== 1 ? 's' : ''} · {day.spans.reduce((s, sp) => s + sp.count, 0)} detections
                     </span>
                   </div>
@@ -586,14 +562,6 @@ export default function HistoryPage() {
           )
         )}
       </div>
-
-      {/* Pulse animation keyframes */}
-      <style>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.4; }
-        }
-      `}</style>
     </main>
   )
 }

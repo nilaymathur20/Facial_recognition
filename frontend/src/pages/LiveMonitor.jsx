@@ -421,7 +421,7 @@ export default function LiveMonitor({ onStatusChange, camPermission, user }) {
               {/* Offline placeholder */}
               {(!isLive && !adminHasLive) && (
                 <div className="video-placeholder">
-                  <div className="big-icon" style={{ fontSize: '3rem' }}>📷</div>
+                  <div className="big-icon" style={{ fontSize: '3rem' }}></div>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '1rem' }}>
                     {isAdmin
                       ? 'Waiting for a user to start their camera…'
