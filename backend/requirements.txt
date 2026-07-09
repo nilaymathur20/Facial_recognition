@@ -1,0 +1,21 @@
+# Web framework / server
+fastapi
+uvicorn[standard]
+python-multipart
+jinja2
+websockets
+
+# Computer vision / face recognition
+insightface
+onnxruntime
+opencv-python
+numpy
+
+# Vector search
+faiss-cpu
+
+# Database
+pymysql
+
+# Configuration
+python-dotenv
